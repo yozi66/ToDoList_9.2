@@ -63,6 +63,13 @@ namespace MySqlTaskStorage
 
 			throw new ArgumentOutOfRangeException("kind");
 		}
+
+		public string GetText(TaskField field)
+		{
+			object value;
+
+			return (Fields.TryGetValue(field, out value) ? field.Format(value) : null);
+		}
 	}
 
 	////////////////////////////////////////////////////////////////////////

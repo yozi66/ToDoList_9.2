@@ -35,11 +35,15 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="CommentsMerge.cs" />
+    <Compile Include="HeaderMerge.cs" />
     <Compile Include="TaskFields.cs" />
+    <Compile Include="TaskMerge.cs" />
     <Compile Include="TaskRecord.cs" />
     <Compile Include="TaskXmlReader.cs" />
     <Compile Include="TaskXmlSchema.cs" />
     <Compile Include="TaskXmlWriter.cs" />
+    <Compile Include="TextMerge.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -18,7 +18,7 @@ namespace MySqlTaskStorage
 	/// With arguments: checks that each given tasklist survives being split
 	/// into records and rebuilt. The files themselves are never modified.
 	/// </summary>
-	static class Program
+	static partial class Program
 	{
 		static int s_NumFailed = 0;
 
@@ -49,6 +49,8 @@ namespace MySqlTaskStorage
 				Run("Invalid records", TestInvalidRecords);
 				Run("UTF-16 file", TestFile);
 				Run("10000 tasks", TestLargeTasklist);
+
+				RunMergeTests();
 			}
 
 			Console.WriteLine((s_NumFailed == 0) ? "All passed" : (s_NumFailed + " FAILED"));
