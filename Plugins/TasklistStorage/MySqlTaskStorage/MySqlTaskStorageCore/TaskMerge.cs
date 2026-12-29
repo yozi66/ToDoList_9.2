@@ -478,25 +478,14 @@ namespace MySqlTaskStorage
 
 		private static bool SameField(TaskField field, TaskRecord a, TaskRecord b)
 		{
-			return (a.GetText(field) == b.GetText(field));
+			return TaskDiff.HasSameValue(field, a, b);
 		}
 
 		// Ignores the task's position, which changes when its siblings do
 		private static bool IsModified(TaskRecord a, TaskRecord b)
 		{
 			return ((a.ParentTaskId != b.ParentTaskId) ||
-					(a.RefTaskId != b.RefTaskId) ||
-					(a.RecurrenceXml != b.RecurrenceXml) ||
-					(a.ExtraXml != b.ExtraXml) ||
-					!TaskField.All.All(f => ((f == TaskField.LastMod) || (f == TaskField.LastModBy) || SameField(f, a, b))) ||
-					!a.People.SequenceEqual(b.People) ||
-					!a.Categories.SequenceEqual(b.Categories) ||
-					!a.Tags.SequenceEqual(b.Tags) ||
-					!a.FileLinks.SequenceEqual(b.FileLinks) ||
-					!a.Dependencies.Select(d => Tuple.Create(d.DependsOn, d.LeadInDays))
-						.SequenceEqual(b.Dependencies.Select(d => Tuple.Create(d.DependsOn, d.LeadInDays))) ||
-					(a.CustomValues.Count != b.CustomValues.Count) ||
-					a.CustomValues.Any(c => (Find(b.CustomValues, c.Key) != c.Value)));
+					!TaskDiff.HasSameContent(a, b, TaskField.LastMod, TaskField.LastModBy));
 		}
 
 		private static TaskRecord Clone(TaskRecord task)

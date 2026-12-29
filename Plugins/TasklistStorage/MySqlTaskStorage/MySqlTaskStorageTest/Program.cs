@@ -17,6 +17,8 @@ namespace MySqlTaskStorage
 	/// Without arguments: runs the built-in tests.
 	/// With arguments: checks that each given tasklist survives being split
 	/// into records and rebuilt. The files themselves are never modified.
+	/// With /mysql "connection string": runs the database tests, in a new 
+	/// database which is deleted afterwards. Nothing else on the server is touched.
 	/// </summary>
 	static partial class Program
 	{
@@ -24,7 +26,11 @@ namespace MySqlTaskStorage
 
 		static int Main(string[] args)
 		{
-			if (args.Length > 0)
+			if ((args.Length == 2) && (args[0] == "/mysql"))
+			{
+				RunDatabaseTests(args[1]);
+			}
+			else if (args.Length > 0)
 			{
 				foreach (var path in args)
 					Run(path, () => CheckFile(path));

@@ -103,6 +103,24 @@ namespace MySqlTaskStorage
 			return TaskXmlSchema.ToXml(ourDoc);
 		}
 
+		/// <summary>
+		/// Ignores whatever changes with every save
+		/// </summary>
+		public static bool HasSameContent(string a, string b)
+		{
+			return ((a == b) || (WithoutCounters(a) == WithoutCounters(b)));
+		}
+
+		private static string WithoutCounters(string xml)
+		{
+			var doc = TaskXmlSchema.Parse(xml);
+
+			foreach (var name in new[] { "FILEVERSION", "LASTMOD", "LASTMODSTRING", TaskXmlSchema.NextUniqueId })
+				doc.Root.SetAttributeValue(name, null);
+
+			return TaskXmlSchema.ToXml(doc);
+		}
+
 		// --------------------------------------------------------
 
 		private static void MergeAttributes(XElement original, XElement ours, XElement theirs, XElement merged, 

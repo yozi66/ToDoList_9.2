@@ -43,43 +43,13 @@ namespace MySqlTaskStorage
 			var doc = TaskXmlSchema.Parse(tasklist.HeaderXml);
 			var elements = new Dictionary<uint, XElement>();
 
-			foreach (var task in tasklist.Tasks)
+			foreach (var task in tasklist.GetOrderedTasks())
 			{
-				if (elements.ContainsKey(task.TaskId))
-				{
-					throw new TasklistFormatException(TasklistFormatError.DuplicateTaskId,
-													  string.Format("More than one task has the ID {0}", task.TaskId));
-				}
+				var element = BuildTask(task);
+				uint parentId = (task.ParentTaskId ?? 0);
 
-				elements.Add(task.TaskId, BuildTask(task));
-			}
-
-			// Work down from the root so that tasks with a missing 
-			// parent or in a loop are detected rather than silently lost
-			var subtasks = tasklist.Tasks.ToLookup(t => t.ParentTaskId ?? 0);
-			var pending = new Queue<uint>();
-			int numAdded = 0;
-
-			pending.Enqueue(0);
-
-			while (pending.Count > 0)
-			{
-				uint parentId = pending.Dequeue();
-				var parent = ((parentId == 0) ? doc.Root : elements[parentId]);
-
-				foreach (var task in subtasks[parentId].OrderBy(t => t.SiblingIndex).ThenBy(t => t.TaskId))
-				{
-					parent.Add(elements[task.TaskId]);
-					pending.Enqueue(task.TaskId);
-					numAdded++;
-				}
-			}
-
-			if (numAdded != tasklist.Tasks.Count)
-			{
-				throw new TasklistFormatException(TasklistFormatError.BrokenHierarchy,
-												  string.Format("{0} task(s) have a missing or circular parent", 
-																(tasklist.Tasks.Count - numAdded)));
+				((parentId == 0) ? doc.Root : elements[parentId]).Add(element);
+				elements.Add(task.TaskId, element);
 			}
 
 			SetNextUniqueId(doc.Root, tasklist);
@@ -90,20 +60,12 @@ namespace MySqlTaskStorage
 		// Never allow an existing ID to be handed out again
 		private static void SetNextUniqueId(XElement root, TasklistRecord tasklist)
 		{
-			uint nextId = Math.Max(1, tasklist.NextUniqueId);
-
-			foreach (var task in tasklist.Tasks)
-				nextId = Math.Max(nextId, task.TaskId + 1);
-
 			root.Elements(TaskXmlSchema.NextUniqueId).Remove();
-			root.SetAttributeValue(TaskXmlSchema.NextUniqueId, nextId.ToString(CultureInfo.InvariantCulture));
+			root.SetAttributeValue(TaskXmlSchema.NextUniqueId, tasklist.GetNextUniqueId().ToString(CultureInfo.InvariantCulture));
 		}
 
 		private static XElement BuildTask(TaskRecord task)
 		{
-			if (task.TaskId == 0)
-				throw new TasklistFormatException(TasklistFormatError.InvalidTaskId, "A task has no valid ID");
-
 			var element = new XElement(TaskXmlSchema.Task);
 
 			element.SetAttributeValue(TaskXmlSchema.TaskId, task.TaskId.ToString(CultureInfo.InvariantCulture));
